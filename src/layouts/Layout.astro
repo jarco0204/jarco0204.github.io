@@ -1,0 +1,159 @@
+---
+// Shared page shell: <head>, header with nav, main, footer.
+// Every page wraps its content in <Layout title="..." description="...">.
+// No client JavaScript: the current-page highlight is worked out at build time.
+
+interface Props {
+	title: string;
+	description?: string;
+}
+
+const { title, description = 'PLACEHOLDER: one-line site description' } = Astro.props;
+
+const siteName = 'PLACEHOLDER: site name';
+
+const nav = [
+	{ href: '/', label: 'Home' },
+	{ href: '/about/', label: 'About' },
+	{ href: '/projects/', label: 'Projects' },
+	{ href: '/posts/', label: 'Posts' },
+];
+
+// Mark a nav link as current on its own page, and "Posts" on any page under /posts/.
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<meta name="description" content={description} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<title>{title === siteName ? title : `${title} · ${siteName}`}</title>
+	</head>
+	<body>
+		<header>
+			<a class="site-name" href="/">{siteName}</a>
+			<nav aria-label="Main">
+				{
+					nav.map(({ href, label }) => (
+						<a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>
+							{label}
+						</a>
+					))
+				}
+			</nav>
+		</header>
+		<main>
+			<slot />
+		</main>
+		<footer>
+			<p>PLACEHOLDER: footer line</p>
+		</footer>
+	</body>
+</html>
+
+<style is:global>
+	/* Light and dark follow the system setting through light-dark(). */
+	:root {
+		color-scheme: light dark;
+		--bg: light-dark(#fdfdfc, #16171a);
+		--fg: light-dark(#1d1e21, #e6e6e3);
+		--muted: light-dark(#5d6068, #a3a6ad);
+		--accent: light-dark(#1f5fbf, #8db8ff);
+		--rule: light-dark(#e2e2de, #2c2e33);
+		--measure: 40rem;
+	}
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	body {
+		margin: 0 auto;
+		max-width: var(--measure);
+		padding: 1.5rem 1.25rem 3rem;
+		background: var(--bg);
+		color: var(--fg);
+		font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+		font-size: 1.0625rem;
+		line-height: 1.65;
+	}
+
+	a {
+		color: var(--accent);
+		text-underline-offset: 0.15em;
+	}
+
+	header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.5rem 1.5rem;
+		padding-bottom: 1rem;
+		margin-bottom: 2rem;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.site-name {
+		color: var(--fg);
+		font-weight: 650;
+		text-decoration: none;
+	}
+
+	nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+	}
+
+	nav a {
+		color: var(--muted);
+		text-decoration: none;
+	}
+
+	nav a:hover,
+	nav a[aria-current='page'] {
+		color: var(--fg);
+		text-decoration: underline;
+	}
+
+	h1,
+	h2,
+	h3 {
+		line-height: 1.25;
+	}
+
+	code,
+	pre {
+		font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+		font-size: 0.9em;
+	}
+
+	pre {
+		overflow-x: auto;
+		padding: 1rem;
+		border: 1px solid var(--rule);
+		border-radius: 6px;
+	}
+
+	img {
+		max-width: 100%;
+		height: auto;
+	}
+
+	footer {
+		margin-top: 4rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--rule);
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+</style>
