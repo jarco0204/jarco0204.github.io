@@ -1,0 +1,24 @@
+# Agent files: local only, never published
+CLAUDE.md
+.claude/
+
+# Private patterns for scripts/prepush.sh (hostnames etc.), local only
+.prepush-patterns.local
+
+# Build output and dependencies
+node_modules/
+dist/
+.astro/
+
+# Environment and secrets
+.env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
