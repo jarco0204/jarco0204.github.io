@@ -1,0 +1,54 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// One entry per project. Adding a project is adding an entry here.
+// `post` is optional: the slug of a post about the project.
+const projects: { name: string; summary: string; repo: string; post?: string }[] = [
+	{
+		name: 'PLACEHOLDER: project name',
+		summary: 'PLACEHOLDER: one line on what it does and why it matters.',
+		repo: 'https://github.com/',
+	},
+];
+---
+
+<Layout title="Projects">
+	<h1>Projects</h1>
+	<ul class="projects">
+		{
+			projects.map((p) => (
+				<li>
+					<h2>{p.name}</h2>
+					<p>{p.summary}</p>
+					<p class="links">
+						<a href={p.repo}>Code</a>
+						{p.post && <a href={`/posts/${p.post}/`}>Write-up</a>}
+					</p>
+				</li>
+			))
+		}
+	</ul>
+</Layout>
+
+<style>
+	.projects {
+		list-style: none;
+		padding: 0;
+	}
+	.projects li {
+		padding: 1rem 0;
+		border-bottom: 1px solid var(--rule);
+	}
+	.projects h2 {
+		margin: 0;
+		font-size: 1.15rem;
+	}
+	.projects p {
+		margin: 0.25rem 0 0;
+	}
+	.links {
+		display: flex;
+		gap: 1rem;
+		font-size: 0.95rem;
+	}
+</style>
