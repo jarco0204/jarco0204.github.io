@@ -7,6 +7,12 @@
 #   2. Every commit's author and committer email is a GitHub no-reply address.
 #   3. Generic private patterns (below) and the patterns in .prepush-patterns.local,
 #      in the tracked files, in the git history, and in a fresh build of dist/.
+#      The local patterns are also run over this script; the generic ones skip it
+#      (it contains them).
+#
+# It stops first if tracked files have uncommitted changes (the scans read the working
+# copy, not the commits being pushed) or if a pattern file is not a valid regex (grep would
+# otherwise fail quietly and the check would pass without checking anything).
 #
 # Private values (hostnames and the like) must NEVER be written in this file: it is public.
 # They go in .prepush-patterns.local, which is git-ignored: one extended regex per line,
@@ -21,6 +27,12 @@ LOCAL_PATTERNS=.prepush-patterns.local
 failed=0
 fail() { echo "FAIL: $*" >&2; failed=1; }
 
+# The scans and the build read the working copy, so it must match the commits.
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  echo "FAIL: tracked files have uncommitted changes. Commit or stash them first." >&2
+  exit 1
+fi
+
 generic=$(mktemp)
 local_p=$(mktemp)
 buildlog=$(mktemp)
@@ -33,6 +45,7 @@ ts\.net
 (^|[^0-9.])10\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}($|[^0-9])
 (^|[^0-9.])172\.(1[6-9]|2[0-9]|3[01])\.[0-9]{1,3}\.[0-9]{1,3}
 (^|[^0-9.])192\.168\.[0-9]{1,3}\.[0-9]{1,3}
+[Ff][Dd]7[Aa]:115[Cc]:[Aa]1[Ee]0
 /home/
 -----BEGIN [A-Z ]*PRIVATE KEY-----
 EOF
@@ -47,6 +60,14 @@ grep -v -E '^[[:space:]]*(#|$)' "$LOCAL_PATTERNS" > "$local_p" || true
 if [ ! -s "$local_p" ]; then
   fail "$LOCAL_PATTERNS has no patterns (only comments or blank lines)"
 fi
+
+# A pattern that does not compile makes grep exit 2, which the scans below would swallow.
+# Test both files once here, against /dev/null: 1 = valid (no match), 2 = invalid.
+for pair in "built-in:$generic" "$LOCAL_PATTERNS:$local_p"; do
+  rc=0
+  grep -E -q -f "${pair#*:}" /dev/null 2> /dev/null || rc=$?
+  [ "$rc" -eq 1 ] || { echo "FAIL: ${pair%%:*} has a pattern that is not a valid regex" >&2; exit 1; }
+done
 
 # --- 1. gitleaks -----------------------------------------------------------------------
 echo "== gitleaks: whole history"
@@ -63,36 +84,42 @@ if [ -n "$bad" ]; then
 fi
 
 # --- 3. pattern scans ------------------------------------------------------------------
-# scan_tree <patterns>: tracked files, except this script (it holds the generic patterns).
+# The generic patterns skip this script (it contains them). The local ones do not: a
+# private value typed into this script must be caught.
+# scan_tree <patterns> <skip-self 1|0>: tracked files.
 scan_tree() {
-  git ls-files -z -- . ':!scripts/prepush.sh' \
+  local spec=(.)
+  if [ "$2" = 1 ]; then spec+=(':!scripts/prepush.sh'); fi
+  git ls-files -z -- "${spec[@]}" \
     | xargs -0 -r grep -I -H -n -s -E -f "$1" | cut -d: -f1,2 || true
 }
 
-# scan_history <patterns>: how many added or removed lines in any commit match.
-# Counts only, so a past leak that was later deleted is still caught.
+# scan_history <patterns> <skip-self 1|0>: how many added or removed lines in any commit
+# match. Counts only, so a past leak that was later deleted is still caught.
 scan_history() {
-  git log --all -p --format= -- . ':!scripts/prepush.sh' | grep -c -E -f "$1" || true
+  local spec=(.)
+  if [ "$2" = 1 ]; then spec+=(':!scripts/prepush.sh'); fi
+  git log --all -p --format= -- "${spec[@]}" | grep -c -E -f "$1" || true
 }
 
-check_patterns() { # <label> <patterns file>
-  local label=$1 pats=$2 hits n
+check_patterns() { # <label> <patterns file> <skip-self 1|0>
+  local label=$1 pats=$2 skip=$3 hits n
   [ -s "$pats" ] || return 0
   echo "== $label: tracked files"
-  hits=$(scan_tree "$pats")
+  hits=$(scan_tree "$pats" "$skip")
   if [ -n "$hits" ]; then
     printf '%s\n' "$hits" >&2
     fail "$label pattern found in tracked files (file:line above)"
   fi
   echo "== $label: git history"
-  n=$(scan_history "$pats")
+  n=$(scan_history "$pats" "$skip")
   if [ "$n" -gt 0 ]; then
     fail "$label pattern found on $n line(s) in git history. Find it: git log -p -G '<pattern>'"
   fi
 }
 
-check_patterns "generic" "$generic"
-check_patterns "local" "$local_p"
+check_patterns "generic" "$generic" 1
+check_patterns "local" "$local_p" 0
 
 # --- 4. a fresh build of dist/ ----------------------------------------------------------
 echo "== build"
