@@ -1,0 +1,45 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getPosts, formatDate } from '../../lib/posts';
+
+const posts = await getPosts();
+---
+
+<Layout title="Posts">
+	<h1>Posts</h1>
+	{
+		posts.length === 0 ? (
+			<p>No posts yet.</p>
+		) : (
+			<ul class="posts">
+				{posts.map((post) => (
+					<li>
+						<a href={`/posts/${post.id}/`}>{post.data.title}</a>
+						{post.data.draft && <span class="draft">draft</span>}
+						<time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+						<p>{post.data.description}</p>
+					</li>
+				))}
+			</ul>
+		)
+	}
+</Layout>
+
+<style>
+	.posts {
+		list-style: none;
+		padding: 0;
+	}
+	.posts li {
+		margin-bottom: 1.5rem;
+	}
+	.posts time,
+	.draft {
+		margin-left: 0.5rem;
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+	.posts p {
+		margin: 0.25rem 0 0;
+	}
+</style>
