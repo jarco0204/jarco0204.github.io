@@ -8,7 +8,8 @@
 #   3. Generic private patterns (below) and the patterns in .prepush-patterns.local,
 #      in the tracked files, in the git history, and in a fresh build of dist/.
 #      The local patterns are also run over this script; the generic ones skip it
-#      (it contains them).
+#      (it contains them). Commit messages, tag messages and branch and tag names are
+#      scanned too: they are public as well.
 #
 # It stops first if tracked files have uncommitted changes (the scans read the working
 # copy, not the commits being pushed) or if a pattern file is not a valid regex (grep would
@@ -102,8 +103,18 @@ scan_history() {
   git log --all -p --format= -- "${spec[@]}" | grep -c -E -f "$1" || true
 }
 
+# scan_messages <patterns>: how many lines match in commit messages (all refs), tag
+# messages, and branch and tag names. Counts only. The diffs above never see these.
+scan_messages() {
+  {
+    git log --all --format='%B'
+    git for-each-ref refs/tags --format='%(contents)'
+    git for-each-ref --format='%(refname)'
+  } | grep -c -E -f "$1" || true
+}
+
 check_patterns() { # <label> <patterns file> <skip-self 1|0>
-  local label=$1 pats=$2 skip=$3 hits n
+  local label=$1 pats=$2 skip=$3 hits n m
   [ -s "$pats" ] || return 0
   echo "== $label: tracked files"
   hits=$(scan_tree "$pats" "$skip")
@@ -115,6 +126,11 @@ check_patterns() { # <label> <patterns file> <skip-self 1|0>
   n=$(scan_history "$pats" "$skip")
   if [ "$n" -gt 0 ]; then
     fail "$label pattern found on $n line(s) in git history. Find it: git log -p -G '<pattern>'"
+  fi
+  echo "== $label: commit and tag messages, ref names"
+  m=$(scan_messages "$pats")
+  if [ "$m" -gt 0 ]; then
+    fail "$label pattern found on $m line(s) in commit or tag messages or ref names. Find it: git log --all --grep='<pattern>'"
   fi
 }
 
