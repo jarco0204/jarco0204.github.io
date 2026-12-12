@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Runs before every `git push` once `git config core.hooksPath .githooks` is set in this clone.
+# If the check fails, or a tool it needs (npm, gitleaks) is not on PATH, the push is blocked.
+# `git push --no-verify` skips it: that is Jaam's call, never an agent's.
+exec "$(git rev-parse --show-toplevel)/scripts/prepush.sh"
