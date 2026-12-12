@@ -3,6 +3,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [master]
+  # Pull requests into master run the build job only (the check that must pass before
+  # merging). The deploy job below runs on master only.
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 # Default for every job: read the repo and nothing else.
@@ -46,6 +50,10 @@ jobs:
   # Only publishes the finished artifact. Runs none of the repo's code.
   deploy:
     needs: build
+    # Only for a push to master or a manual run on master. The event list is an allowlist:
+    # a trigger added later (pull_request_target, schedule) cannot deploy by accident,
+    # because on those github.ref is also master.
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
       pages: write
