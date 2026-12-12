@@ -8,9 +8,15 @@ interface Props {
 	description?: string;
 }
 
-const { title, description = 'PLACEHOLDER: one-line site description' } = Astro.props;
-
 const siteName = 'Jaam';
+
+const {
+	title,
+	description = 'Projects and write-ups by Jaam, a backend lead moving into AI engineering.',
+} = Astro.props;
+
+// Worked out when the site is built, so the footer year never needs editing by hand.
+const year = new Date().getFullYear();
 
 const nav = [
 	{ href: '/', label: 'Home' },
@@ -52,7 +58,10 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 			<slot />
 		</main>
 		<footer>
-			<p>PLACEHOLDER: footer line</p>
+			<p>
+				© {year} {siteName} · No trackers, no cookies ·
+				<a href="https://github.com/jarco0204/jarco0204.github.io">Source on GitHub</a>
+			</p>
 		</footer>
 	</body>
 </html>
