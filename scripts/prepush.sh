@@ -10,6 +10,8 @@
 #      The local patterns are also run over this script; the generic ones skip it
 #      (it contains them). Commit messages, tag messages and branch and tag names are
 #      scanned too: they are public as well.
+#   4. Images (tracked files and dist/) carry no GPS location in their metadata.
+#      Needs exiftool; without it the push is refused, not skipped.
 #
 # It stops first if tracked files have uncommitted changes (the scans read the working
 # copy, not the commits being pushed) or if a pattern file is not a valid regex (grep would
@@ -69,6 +71,18 @@ for pair in "built-in:$generic" "$LOCAL_PATTERNS:$local_p"; do
   grep -E -q -f "${pair#*:}" /dev/null 2> /dev/null || rc=$?
   [ "$rc" -eq 1 ] || { echo "FAIL: ${pair%%:*} has a pattern that is not a valid regex" >&2; exit 1; }
 done
+
+# exiftool is not on PATH in a non-login shell (a hook started by an editor, say), so look in
+# its known location too. If it is missing the push is refused: the image check must not be
+# skipped quietly.
+exiftool_bin=$(command -v exiftool || true)
+if [ -z "$exiftool_bin" ] && [ -x /usr/bin/vendor_perl/exiftool ]; then
+  exiftool_bin=/usr/bin/vendor_perl/exiftool
+fi
+if [ -z "$exiftool_bin" ]; then
+  echo "FAIL: exiftool is not installed (needed to check images for GPS data)" >&2
+  exit 1
+fi
 
 # --- 1. gitleaks -----------------------------------------------------------------------
 echo "== gitleaks: whole history"
@@ -154,6 +168,61 @@ if [ -d dist ]; then
   done
 else
   fail "dist/ does not exist after the build"
+fi
+
+# --- 5. images: GPS location in the metadata ----------------------------------------------
+# Phone photos carry GPS coordinates. exiftool prints one line per image, with "-" for a
+# missing tag, and awk sorts each file into one of three groups. Only file names are ever
+# printed, never the coordinates or the warning text.
+#   GPS: has a latitude or longitude.
+#   BAD: exiftool does not recognise it as one of the expected image types (a text file named
+#        .jpg shows up as TXT), or reported a warning or error (a truncated file). Such a
+#        file could hide GPS data from the check, so it fails instead of passing as clean.
+# An exit status other than 0 (e.g. file not found) is a failure too: a filter such as -if
+# would treat an unreadable file as clean.
+IMAGE_EXTS=(jpg jpeg png webp heic heif tif tiff gif avif)
+EXIF_FORMAT=$'$Directory/$FileName\t$FileType\t$Warning\t$Error\t$GPSLatitude\t$GPSLongitude'
+EXIF_CLASSIFY='
+  $2 !~ /^(JPEG|PNG|WEBP|HEIC|HEIF|TIFF|GIF|AVIF)$/ || $3 != "-" || $4 != "-" { print "BAD\t" $1; next }
+  $5 != "-" || $6 != "-" { print "GPS\t" $1 }'
+
+# check_images <label>: image paths on stdin, one per line.
+check_images() {
+  local label=$1 list out sorted names rc=0
+  list=$(cat)
+  if [ -z "$list" ]; then
+    echo "== images in $label: none"
+    return 0
+  fi
+  echo "== images in $label: GPS metadata"
+  out=$(printf '%s\n' "$list" | "$exiftool_bin" -q -f -p "$EXIF_FORMAT" -@ -) || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    fail "exiftool could not read every image in $label"
+    return 0
+  fi
+  sorted=$(printf '%s\n' "$out" | awk -F'\t' "$EXIF_CLASSIFY")
+  names=$(printf '%s\n' "$sorted" | awk -F'\t' '$1 == "BAD" { print $2 }')
+  if [ -n "$names" ]; then
+    printf '%s\n' "$names" >&2
+    fail "image(s) in $label could not be checked: not a recognised image type, or damaged (file names above)"
+  fi
+  names=$(printf '%s\n' "$sorted" | awk -F'\t' '$1 == "GPS" { print $2 }')
+  if [ -n "$names" ]; then
+    printf '%s\n' "$names" >&2
+    fail "image(s) in $label carry GPS location data (file names above). Strip it: magick in.jpg -strip out.jpg"
+  fi
+}
+
+# Process substitution (not a pipe), so fail() still sets $failed in this shell.
+pathspecs=()
+find_args=()
+for e in "${IMAGE_EXTS[@]}"; do
+  pathspecs+=(":(icase)*.$e")
+  find_args+=(-o -iname "*.$e")
+done
+check_images "tracked files" < <(git -c core.quotePath=false ls-files -- "${pathspecs[@]}")
+if [ -d dist ]; then
+  check_images "dist/" < <(find dist -type f \( "${find_args[@]:1}" \))
 fi
 
 if [ "$failed" -ne 0 ]; then
