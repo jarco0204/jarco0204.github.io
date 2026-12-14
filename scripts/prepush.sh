@@ -30,9 +30,11 @@ LOCAL_PATTERNS=.prepush-patterns.local
 failed=0
 fail() { echo "FAIL: $*" >&2; failed=1; }
 
-# The scans and the build read the working copy, so it must match the commits.
-if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
-  echo "FAIL: tracked files have uncommitted changes. Commit or stash them first." >&2
+# The scans and the build read the working copy, so it must match the commits. Untracked
+# files count too (gitignored ones do not): a new file under scripts/ or .githooks/ must
+# not run unreviewed.
+if [ -n "$(git status --porcelain)" ]; then
+  echo "FAIL: the working tree has uncommitted or untracked files. Commit, stash or remove them first." >&2
   exit 1
 fi
 
