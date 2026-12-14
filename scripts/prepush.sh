@@ -6,16 +6,21 @@
 #   1. gitleaks over the whole git history (values are redacted).
 #   2. Every commit's author and committer email is a GitHub no-reply address.
 #   3. Generic private patterns (below) and the patterns in .prepush-patterns.local,
-#      in the tracked files, in the git history, and in a fresh build of dist/.
-#      The local patterns are also run over this script; the generic ones skip it
-#      (it contains them). Commit messages, tag messages and branch and tag names are
+#      in the tracked files and in the git history.
+#      The local patterns are also run over this script and check-dist.sh; the generic ones
+#      skip both (they contain them). Commit messages, tag messages and branch and tag names are
 #      scanned too: they are public as well.
-#   4. Images (tracked files and dist/) carry no GPS location in their metadata.
+#   4. Images in the tracked files carry no GPS location in their metadata.
 #      Needs exiftool; without it the push is refused, not skipped.
 #
-# It stops first if tracked files have uncommitted changes (the scans read the working
-# copy, not the commits being pushed) or if a pattern file is not a valid regex (grep would
-# otherwise fail quietly and the check would pass without checking anything).
+# It never builds and never reads dist/: a build would run the repo's code (src,
+# node_modules, npm config) in the shell that pushes. The build, and the same checks over
+# dist/, are scripts/check-dist.sh, run in the agent's sandbox after its build. Keep the
+# generic patterns below in step with that script.
+#
+# It stops first if the working tree has uncommitted or untracked files (the scans read the
+# working copy, not the commits being pushed) or if a pattern file is not a valid regex (grep
+# would otherwise fail quietly and the check would pass without checking anything).
 #
 # Private values (hostnames and the like) must NEVER be written in this file: it is public.
 # They go in .prepush-patterns.local, which is git-ignored: one extended regex per line,
@@ -30,7 +35,7 @@ LOCAL_PATTERNS=.prepush-patterns.local
 failed=0
 fail() { echo "FAIL: $*" >&2; failed=1; }
 
-# The scans and the build read the working copy, so it must match the commits. Untracked
+# The scans read the working copy, so it must match the commits. Untracked
 # files count too (gitignored ones do not): a new file under scripts/ or .githooks/ must
 # not run unreviewed.
 if [ -n "$(git status --porcelain)" ]; then
@@ -40,8 +45,7 @@ fi
 
 generic=$(mktemp)
 local_p=$(mktemp)
-buildlog=$(mktemp)
-trap 'rm -f "$generic" "$local_p" "$buildlog"' EXIT
+trap 'rm -f "$generic" "$local_p"' EXIT
 
 # Generic patterns (extended regex), one per line. Not secret, so fine to publish.
 cat > "$generic" <<'EOF'
@@ -101,12 +105,12 @@ if [ -n "$bad" ]; then
 fi
 
 # --- 3. pattern scans ------------------------------------------------------------------
-# The generic patterns skip this script (it contains them). The local ones do not: a
-# private value typed into this script must be caught.
+# The generic patterns skip this script and check-dist.sh (they contain them). The local
+# ones do not: a private value typed into either script must be caught.
 # scan_tree <patterns> <skip-self 1|0>: tracked files.
 scan_tree() {
   local spec=(.)
-  if [ "$2" = 1 ]; then spec+=(':!scripts/prepush.sh'); fi
+  if [ "$2" = 1 ]; then spec+=(':!scripts/prepush.sh' ':!scripts/check-dist.sh'); fi
   git ls-files -z -- "${spec[@]}" \
     | xargs -0 -r grep -I -H -n -s -E -f "$1" | cut -d: -f1,2 || true
 }
@@ -115,7 +119,7 @@ scan_tree() {
 # match. Counts only, so a past leak that was later deleted is still caught.
 scan_history() {
   local spec=(.)
-  if [ "$2" = 1 ]; then spec+=(':!scripts/prepush.sh'); fi
+  if [ "$2" = 1 ]; then spec+=(':!scripts/prepush.sh' ':!scripts/check-dist.sh'); fi
   git log --all -p --format= -- "${spec[@]}" | grep -c -E -f "$1" || true
 }
 
@@ -153,26 +157,7 @@ check_patterns() { # <label> <patterns file> <skip-self 1|0>
 check_patterns "generic" "$generic" 1
 check_patterns "local" "$local_p" 0
 
-# --- 4. a fresh build of dist/ ----------------------------------------------------------
-echo "== build"
-npm run build > "$buildlog" 2>&1 || { cat "$buildlog" >&2; fail "the build failed"; }
-if [ -d dist ]; then
-  for pair in "generic:$generic" "local:$local_p"; do
-    label=${pair%%:*}
-    pats=${pair#*:}
-    [ -s "$pats" ] || continue
-    echo "== $label: dist/"
-    hits=$(grep -r -I -H -n -s -E -f "$pats" dist | cut -d: -f1,2 || true)
-    if [ -n "$hits" ]; then
-      printf '%s\n' "$hits" >&2
-      fail "$label pattern found in dist/ (file:line above)"
-    fi
-  done
-else
-  fail "dist/ does not exist after the build"
-fi
-
-# --- 5. images: GPS location in the metadata ----------------------------------------------
+# --- 4. images: GPS location in the metadata ----------------------------------------------
 # Phone photos carry GPS coordinates. exiftool prints one line per image, with "-" for a
 # missing tag, and awk sorts each file into one of three groups. Only file names are ever
 # printed, never the coordinates or the warning text.
@@ -217,15 +202,10 @@ check_images() {
 
 # Process substitution (not a pipe), so fail() still sets $failed in this shell.
 pathspecs=()
-find_args=()
 for e in "${IMAGE_EXTS[@]}"; do
   pathspecs+=(":(icase)*.$e")
-  find_args+=(-o -iname "*.$e")
 done
 check_images "tracked files" < <(git -c core.quotePath=false ls-files -- "${pathspecs[@]}")
-if [ -d dist ]; then
-  check_images "dist/" < <(find dist -type f \( "${find_args[@]:1}" \))
-fi
 
 if [ "$failed" -ne 0 ]; then
   echo "NOT SAFE TO PUSH" >&2
