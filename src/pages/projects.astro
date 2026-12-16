@@ -2,11 +2,57 @@
 import Layout from '../layouts/Layout.astro';
 
 // One entry per project. Adding a project is adding an entry here.
-// `post` is optional: the slug of a post about the project.
-const projects: { name: string; summary: string; repo: string; post?: string }[] = [];
+// `repo` is optional: leave it out while the code is private. `post` is optional too: the
+// slug of a post about the project.
+const projects: {
+	name: string;
+	summary: string;
+	status: string;
+	repo?: string;
+	post?: string;
+}[] = [
+	{
+		name: 'vault-rag',
+		summary:
+			'Search over my own notes that runs entirely offline on my laptop. It finds notes by meaning and can write an answer from what it finds. An evaluation (recall@1, recall@5 and mean reciprocal rank) turns every change into a number. Built with Python, a hand-built index and local models through Ollama.',
+		status:
+			'Working. The first evaluation report is done; rebuilding it with LangChain on the same evaluation is next.',
+	},
+	{
+		name: 'compoundr',
+		summary:
+			'A backtest of a simple savings rule: each time a fixed amount is saved, it buys one stock. Does a model\'s pick beat buying the index? Later I\'ll test pretrained time-series models such as Chronos and TimesFM against classic baselines. "The index wins" counts as a valid result. Built with Python, pandas and pytest.',
+		status: 'In progress. The data pipeline is done, covering 10 ETFs from 2016 to 2026.',
+	},
+	{
+		name: 'karp010101',
+		summary:
+			'NP-completeness in Go. A command-line tool that checks solutions, solves problems by brute force and reduces one of Karp\'s 21 NP-complete problems to another, with write-ups and an experiment on random 3-SAT that looks for the hardness peak near a clause ratio of 4.27. Built in Go, tests first.',
+		status: 'In progress.',
+	},
+	{
+		name: 'ubermensch',
+		summary:
+			'A system of AI personas with different values that react to a decision I\'m weighing and point out my rationalizations. Built with Python and SQLite, with the council planned on LangGraph.',
+		status: 'In progress. The journal API is in daily use.',
+	},
+	{
+		name: 'quipu',
+		summary:
+			'A budget app for one person: a daily allowance for each pay period, computed from income and recurring costs, with spending logged the moment I tap to pay. Built with Python and SQLite, self-hosted.',
+		status: 'Working, in daily use.',
+	},
+	{
+		name: 'This website',
+		summary:
+			'The site you\'re reading. Astro on GitHub Pages, deployed by GitHub Actions, with a check before every push that catches secrets and private details.',
+		status: 'Live.',
+		repo: 'https://github.com/jarco0204/jarco0204.github.io',
+	},
+];
 ---
 
-<Layout title="Projects" description="Projects by Jaam. Coming soon.">
+<Layout title="Projects" description="Projects by Jaam, with their status, and their code where it is public.">
 	<h1>Projects</h1>
 	{
 		projects.length === 0 ? (
@@ -20,8 +66,9 @@ const projects: { name: string; summary: string; repo: string; post?: string }[]
 					<li>
 						<h2>{p.name}</h2>
 						<p>{p.summary}</p>
+						<p><strong>Status:</strong> {p.status}</p>
 						<p class="links">
-							<a href={p.repo}>Code</a>
+							{p.repo ? <a href={p.repo}>Code</a> : <span>Code is private for now</span>}
 							{p.post && <a href={`/posts/${p.post}/`}>Write-up</a>}
 						</p>
 					</li>
@@ -29,6 +76,9 @@ const projects: { name: string; summary: string; repo: string; post?: string }[]
 			</ul>
 		)
 	}
+
+	<h2>Want to collaborate?</h2>
+	<p>I'm open to working on these projects with others. A way to get in touch is coming soon.</p>
 </Layout>
 
 <style>
