@@ -106,6 +106,8 @@ done
 # would treat an unreadable file as clean.
 IMAGE_EXTS=(jpg jpeg png webp heic heif tif tiff gif avif)
 EXIF_FORMAT=$'$Directory/$FileName\t$FileType\t$Warning\t$Error\t$GPSLatitude\t$GPSLongitude'
+# The awk program is single-quoted on purpose: $1 to $6 are awk fields, not shell variables.
+# shellcheck disable=SC2016
 EXIF_CLASSIFY='
   $2 !~ /^(JPEG|PNG|WEBP|HEIC|HEIF|TIFF|GIF|AVIF)$/ || $3 != "-" || $4 != "-" { print "BAD\t" $1; next }
   $5 != "-" || $6 != "-" { print "GPS\t" $1 }'
