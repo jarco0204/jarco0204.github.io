@@ -37,7 +37,7 @@ export const projects: {
 		name: 'karp010101',
 		summary:
 			'NP-completeness in Go. I\'m building a command-line tool, tests first, to check, solve and reduce between Karp\'s 21 NP-complete problems. An experiment on where random 3-SAT gets hardest will follow.',
-		status: 'In progress. Solution checkers for SAT and Clique work; the SAT to 3-SAT reduction is next.',
+		status: 'In progress. The command-line tool verifies SAT solutions; the SAT to 3-SAT reduction is next.',
 	},
 	{
 		name: 'ubermensch',
