@@ -10,8 +10,9 @@ const featured = projects.filter((p) => p.short);
 <Layout title="Jaam">
 	<h1>Hi, I'm Jaam.</h1>
 	<p>
-		I love computer systems and have been coding since 2016. This site holds the projects I'm
-		building and write-ups of the experiments behind them.
+		I build software from firmware to the cloud. I spent five years taking a foodtech startup
+		from an idea to paying customers, designing its AWS backend and working on its machine
+		learning. Today I build cloud systems at work and AI tools of my own.
 	</p>
 	<p><a href="/about/">About me</a> · <a href="/projects/">Projects</a> · <a href="/posts/">Posts</a></p>
 
@@ -29,7 +30,7 @@ const featured = projects.filter((p) => p.short);
 	}
 
 	<h2>Projects</h2>
-	<ul class="featured">
+	<ul class="featured cards">
 		{featured.map((p) => (
 			<li>
 				<strong>{p.name}</strong>
@@ -45,13 +46,6 @@ const featured = projects.filter((p) => p.short);
 		margin-left: 0.5rem;
 		color: var(--muted);
 		font-size: 0.9rem;
-	}
-	.featured {
-		list-style: none;
-		padding: 0;
-	}
-	.featured li {
-		margin-bottom: 1rem;
 	}
 	.featured p {
 		margin: 0.25rem 0 0;
