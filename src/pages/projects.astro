@@ -12,35 +12,43 @@ const projects: {
 	post?: string;
 }[] = [
 	{
+		name: 'Second brain',
+		summary:
+			'Over 700 linked notes, from computer science and maths to philosophy, started from my university notes, with my own tools to check its links and quiz me on it. An AI agent helps as librarian.',
+		status: 'In use, with practice rounds and a study dashboard just added.',
+		post: 'cli-tools-second-brain',
+	},
+	{
 		name: 'vault-rag',
 		summary:
 			'Search over my own notes that runs entirely offline on my laptop. It finds notes by meaning and can write an answer from what it finds. An evaluation (recall@1, recall@5 and mean reciprocal rank) turns every change into a number. Built with Python, a hand-built index and local models through Ollama.',
 		status:
-			'Working. The first evaluation report is done; rebuilding it with LangChain on the same evaluation is next.',
+			'Working from the command line. Hybrid keyword and semantic search is built; measuring it is next.',
+		post: 'cli-tools-second-brain',
 	},
 	{
 		name: 'compoundr',
 		summary:
 			'A backtest of a simple savings rule: each time a fixed amount is saved, it buys one stock. Does a model\'s pick beat buying the index? Later I\'ll test pretrained time-series models such as Chronos and TimesFM against classic baselines. "The index wins" counts as a valid result. Built with Python, pandas and pytest.',
-		status: 'In progress. The data pipeline is done, covering 10 ETFs from 2016 to 2026.',
+		status: 'In progress. The backtester and a strict pass/fail test are built; no forecasting model has been tested yet.',
 	},
 	{
 		name: 'karp010101',
 		summary:
-			'NP-completeness in Go. A command-line tool that checks solutions, solves problems by brute force and reduces one of Karp\'s 21 NP-complete problems to another, with write-ups and an experiment on random 3-SAT that looks for the hardness peak near a clause ratio of 4.27. Built in Go, tests first.',
-		status: 'In progress.',
+			'NP-completeness in Go. I\'m building a command-line tool, tests first, to check, solve and reduce between Karp\'s 21 NP-complete problems. An experiment on where random 3-SAT gets hardest will follow.',
+		status: 'In progress. Solution checkers for SAT and Clique work; the SAT to 3-SAT reduction is next.',
 	},
 	{
 		name: 'ubermensch',
 		summary:
-			'A system of AI personas with different values that react to a decision I\'m weighing and point out my rationalizations. Built with Python and SQLite, with the council planned on LangGraph.',
-		status: 'In progress. The journal API is in daily use.',
+			'A private journal service, the groundwork for a council of AI viewpoints that will challenge my decisions. Built with Python and SQLite, with the council planned on LangGraph.',
+		status: 'In progress. The journal is in use; the council isn\'t built yet.',
 	},
 	{
 		name: 'quipu',
 		summary:
-			'A budget app for one person: a daily allowance for each pay period, computed from income and recurring costs, with spending logged the moment I tap to pay. Built with Python and SQLite, self-hosted.',
-		status: 'Working, in daily use.',
+			'A budget app for one person: a daily allowance for each pay period and the account balances I enter, built to log spending the moment I tap to pay. Private by design: not exposed to the public internet, encrypted connections and nightly backups. Built with Python and SQLite, self-hosted.',
+		status: 'Working, in daily use. Confirming tap-to-pay on a real purchase is next.',
 	},
 	{
 		name: 'This website',
