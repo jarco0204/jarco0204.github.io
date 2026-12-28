@@ -1,0 +1,82 @@
+---
+// What karp010101 does today: it checks a proposed solution to a SAT formula. The example is
+// made up, and the solution really does satisfy it. Colours come from the page.
+const inputs = [
+	{ y: 44, name: 'Formula', value: '(x ∨ y) ∧ (¬x ∨ z) ∧ (¬y ∨ ¬z)' },
+	{ y: 100, name: 'Solution', value: 'x true, y false, z true' },
+];
+---
+
+<svg
+	viewBox="0 0 440 262"
+	role="img"
+	aria-label="Diagram of karp010101 checking a SAT solution. The formula is (x or y) and (not x or z) and (not y or not z). The proposed solution is x true, y false, z true. The result is valid, because every clause is true."
+>
+	<rect class="edge" x="2" y="2" width="436" height="258" rx="10"></rect>
+	<text class="label" x="18" y="29">checking a SAT solution, in Go</text>
+
+	{
+		inputs.map(({ y, name, value }) => (
+			<g>
+				<rect class="box" x="18" y={y} width="404" height="44" rx="6" />
+				<text class="name" x="32" y={y + 28}>{name}</text>
+				<text class="value" x="408" y={y + 27}>{value}</text>
+			</g>
+		))
+	}
+	<path class="arrow" d="M220 146V182M214 176L220 182L226 176"></path>
+
+	<rect class="result" x="18" y="186" width="404" height="60" rx="6"></rect>
+	<text class="name on-result" x="220" y="212">Valid</text>
+	<text class="reason on-result" x="220" y="234">every clause is true</text>
+</svg>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	text {
+		fill: var(--fg);
+		font-size: 15px;
+	}
+	.edge {
+		fill: none;
+		stroke: var(--muted);
+		stroke-dasharray: 5 5;
+	}
+	.box {
+		fill: var(--bg);
+		stroke: var(--fg);
+		stroke-width: 2;
+	}
+	.result {
+		fill: var(--accent);
+	}
+	.arrow {
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: 2.5;
+	}
+	.name {
+		font-size: 18px;
+		font-weight: 700;
+	}
+	.label,
+	.value,
+	.reason {
+		font-family: var(--mono);
+	}
+	.label {
+		fill: var(--muted);
+		font-size: 14px;
+	}
+	.value {
+		text-anchor: end;
+	}
+	.on-result {
+		fill: var(--bg);
+		text-anchor: middle;
+	}
+</style>

@@ -2,7 +2,7 @@
 // `repo` is optional: leave it out while the code is private. `post` is optional too: the
 // slug of a post about the project. An entry with `short` also shows on the home page,
 // with that line as its text. `visual` names a drawing in src/components/ProjectVisual.astro.
-export type Visual = 'vault-rag' | 'second-brain' | 'compoundr' | 'quipu';
+export type Visual = 'vault-rag' | 'second-brain' | 'compoundr' | 'karp010101' | 'quipu';
 
 export const projects: {
 	name: string;
@@ -42,15 +42,10 @@ export const projects: {
 	},
 	{
 		name: 'karp010101',
+		visual: 'karp010101',
 		summary:
 			'NP-completeness in Go. I\'m building a command-line tool, tests first, to check, solve and reduce between Karp\'s 21 NP-complete problems. An experiment on where random 3-SAT gets hardest will follow.',
 		status: 'In progress. The command-line tool verifies SAT solutions; the SAT to 3-SAT reduction is next.',
-	},
-	{
-		name: 'ubermensch',
-		summary:
-			'A private journal service, the groundwork for a council of AI viewpoints that will challenge my decisions. Built with Python and SQLite, with the council planned on LangGraph.',
-		status: 'In progress. The journal is in use; the council isn\'t built yet.',
 	},
 	{
 		name: 'quipu',
@@ -59,6 +54,12 @@ export const projects: {
 		summary:
 			'A budget app for one person: a daily allowance for each pay period and the account balances I enter, built to log spending the moment I tap to pay. Private by design: not exposed to the public internet, encrypted connections and nightly backups. Built with Python and SQLite, self-hosted.',
 		status: 'Working, in daily use. Confirming tap-to-pay on a real purchase is next.',
+	},
+	{
+		name: 'ubermensch',
+		summary:
+			'A private journal service, the groundwork for a council of AI viewpoints that will challenge my decisions. Built with Python and SQLite, with the council planned on LangGraph.',
+		status: 'In progress. The journal is in use; the council isn\'t built yet.',
 	},
 	{
 		name: 'This website',
