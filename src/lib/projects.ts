@@ -2,7 +2,7 @@
 // `repo` is optional: leave it out while the code is private. `post` is optional too: the
 // slug of a post about the project. An entry with `short` also shows on the home page,
 // with that line as its text. `visual` names a drawing in src/components/ProjectVisual.astro.
-export type Visual = 'vault-rag';
+export type Visual = 'vault-rag' | 'second-brain';
 
 export const projects: {
 	name: string;
@@ -25,6 +25,7 @@ export const projects: {
 	},
 	{
 		name: 'Second brain',
+		visual: 'second-brain',
 		short: 'Over 700 linked notes that started at university, with my own tools to check and quiz them.',
 		summary:
 			'Over 700 linked notes, from computer science and maths to philosophy, started from my university notes, with my own tools to check its links and quiz me on it. An AI agent helps as librarian.',

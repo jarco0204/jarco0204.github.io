@@ -1,0 +1,92 @@
+---
+// The second brain as a small web of linked notes. The titles are invented examples, not
+// real notes. Colours come from the page, so it follows light and dark.
+const notes = [
+	{ id: 'graphs', title: 'Graph theory', x: 96, y: 82, w: 122 },
+	{ id: 'probability', title: 'Probability', x: 340, y: 84, w: 112 },
+	{ id: 'algorithms', title: 'Algorithms', x: 216, y: 138, w: 116, main: true },
+	{ id: 'logic', title: 'Logic', x: 66, y: 164, w: 74 },
+	{ id: 'networks', title: 'Neural networks', x: 346, y: 176, w: 146 },
+	{ id: 'ethics', title: 'Ethics', x: 112, y: 226, w: 80 },
+	{ id: 'recursion', title: 'Recursion', x: 236, y: 226, w: 104 },
+];
+const links = [
+	['algorithms', 'graphs'],
+	['algorithms', 'probability'],
+	['algorithms', 'logic'],
+	['algorithms', 'networks'],
+	['algorithms', 'recursion'],
+	['probability', 'networks'],
+	['graphs', 'logic'],
+	['logic', 'ethics'],
+];
+const find = (id: string) => notes.find((n) => n.id === id)!;
+---
+
+<svg
+	viewBox="0 0 440 262"
+	role="img"
+	aria-label="Drawing of a second brain: a web of linked notes, with example titles from computer science and maths to philosophy."
+>
+	<rect class="edge" x="2" y="2" width="436" height="258" rx="10"></rect>
+	<text class="label" x="18" y="29">over 700 linked notes</text>
+	{
+		links.map(([from, to]) => {
+			const a = find(from);
+			const b = find(to);
+			return <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
+		})
+	}
+	{
+		notes.map((n) => (
+			<g class:list={{ main: n.main }}>
+				<rect class="note" x={n.x - n.w / 2} y={n.y - 17} width={n.w} height="34" rx="17" />
+				<text class="title" x={n.x} y={n.y + 5}>{n.title}</text>
+			</g>
+		))
+	}
+	<text class="label end" x="424" y="246">example titles</text>
+</svg>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.edge {
+		fill: none;
+		stroke: var(--muted);
+		stroke-dasharray: 5 5;
+	}
+	line {
+		stroke: var(--accent);
+		stroke-width: 2.5;
+	}
+	.note {
+		fill: var(--bg);
+		stroke: var(--fg);
+		stroke-width: 2;
+	}
+	.title {
+		fill: var(--fg);
+		font-size: 16px;
+		font-weight: 650;
+		text-anchor: middle;
+	}
+	.main .note {
+		fill: var(--accent);
+		stroke: var(--accent);
+	}
+	.main .title {
+		fill: var(--bg);
+	}
+	.label {
+		fill: var(--muted);
+		font-family: var(--mono);
+		font-size: 14px;
+	}
+	.end {
+		text-anchor: end;
+	}
+</style>
