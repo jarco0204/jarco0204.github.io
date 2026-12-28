@@ -2,7 +2,7 @@
 // `repo` is optional: leave it out while the code is private. `post` is optional too: the
 // slug of a post about the project. An entry with `short` also shows on the home page,
 // with that line as its text. `visual` names a drawing in src/components/ProjectVisual.astro.
-export type Visual = 'vault-rag' | 'second-brain' | 'compoundr';
+export type Visual = 'vault-rag' | 'second-brain' | 'compoundr' | 'quipu';
 
 export const projects: {
 	name: string;
@@ -54,6 +54,7 @@ export const projects: {
 	},
 	{
 		name: 'quipu',
+		visual: 'quipu',
 		short: 'A budget app that gives me a daily allowance for each pay period.',
 		summary:
 			'A budget app for one person: a daily allowance for each pay period and the account balances I enter, built to log spending the moment I tap to pay. Private by design: not exposed to the public internet, encrypted connections and nightly backups. Built with Python and SQLite, self-hosted.',

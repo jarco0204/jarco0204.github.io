@@ -1,0 +1,102 @@
+---
+// quipu's Today page as a phone screen. Every number is invented; they only have to add up:
+// left today = today's allowance - spent. Colours come from the page (light and dark).
+const allowance = 45;
+const spent = 18;
+const left = allowance - spent;
+const facts = [
+	{ x: 152, value: '$62', label: 'Saved' },
+	{ x: 220, value: '5 of 14', label: 'Day' },
+	{ x: 288, value: 'Jan 15', label: 'Payday' },
+];
+---
+
+<svg
+	viewBox="0 0 440 262"
+	role="img"
+	aria-label={`Drawing of quipu's Today page on a phone, with invented numbers: $${left} left today, $${spent} spent of $${allowance}, $62 saved, day 5 of 14, payday on January 15, and a form to log spending.`}
+>
+	<rect class="edge" x="2" y="2" width="436" height="258" rx="10"></rect>
+	<text class="note" x="18" y="29">invented</text>
+	<text class="note" x="18" y="47">numbers</text>
+
+	<rect class="phone" x="110" y="14" width="220" height="234" rx="24"></rect>
+	<text class="muted" x="220" y="43">Left today</text>
+	<text class="left" x="220" y="90">{`$${left}`}</text>
+	<text x="220" y="115">{`Spent $${spent} of $${allowance}`}</text>
+
+	<path class="rule" d="M126 130H314"></path>
+	{
+		facts.map(({ x, value, label }) => (
+			<g>
+				<text class="value" x={x} y="154">{value}</text>
+				<text class="muted" x={x} y="173">{label}</text>
+			</g>
+		))
+	}
+
+	<rect class="field" x="126" y="190" width="122" height="38" rx="6"></rect>
+	<text class="muted hint" x="138" y="214">Amount</text>
+	<rect class="button" x="256" y="190" width="58" height="38" rx="6"></rect>
+	<text class="value on-button" x="285" y="215">Log</text>
+</svg>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	text {
+		fill: var(--fg);
+		font-size: 15px;
+		text-anchor: middle;
+	}
+	.edge {
+		fill: none;
+		stroke: var(--muted);
+		stroke-dasharray: 5 5;
+	}
+	.phone {
+		fill: var(--bg);
+		stroke: var(--fg);
+		stroke-width: 3;
+	}
+	.left {
+		fill: var(--accent);
+		font-size: 50px;
+		font-weight: 800;
+		letter-spacing: -0.03em;
+	}
+	.value {
+		font-size: 16px;
+		font-weight: 700;
+	}
+	.muted,
+	.note {
+		fill: var(--muted);
+	}
+	.note {
+		font-family: var(--mono);
+		font-size: 14px;
+		text-anchor: start;
+	}
+	.hint {
+		text-anchor: start;
+	}
+	.rule {
+		stroke: var(--rule);
+		stroke-width: 2;
+	}
+	.field {
+		fill: none;
+		stroke: var(--muted);
+		stroke-width: 1.5;
+	}
+	.button {
+		fill: var(--accent);
+	}
+	.on-button {
+		fill: var(--bg);
+	}
+</style>
