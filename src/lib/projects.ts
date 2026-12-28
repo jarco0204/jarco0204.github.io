@@ -2,7 +2,7 @@
 // `repo` is optional: leave it out while the code is private. `post` is optional too: the
 // slug of a post about the project. An entry with `short` also shows on the home page,
 // with that line as its text. `visual` names a drawing in src/components/ProjectVisual.astro.
-export type Visual = 'vault-rag' | 'second-brain' | 'compoundr' | 'karp010101' | 'quipu';
+export type Visual = 'vault-rag' | 'second-brain' | 'compoundr' | 'karp010101' | 'quipu' | 'ubermensch';
 
 export const projects: {
 	name: string;
@@ -57,9 +57,10 @@ export const projects: {
 	},
 	{
 		name: 'ubermensch',
+		visual: 'ubermensch',
 		summary:
 			'A private journal service, the groundwork for a council of AI viewpoints that will challenge my decisions. Built with Python and SQLite, with the council planned on LangGraph.',
-		status: 'In progress. The journal is in use; the council isn\'t built yet.',
+		status: 'In progress. The journal is in use; the council app isn\'t built yet.',
 	},
 	{
 		name: 'This website',
