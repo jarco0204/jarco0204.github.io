@@ -1,0 +1,85 @@
+---
+// How vault-rag works: a question goes to search, search returns a ranked list of notes,
+// and the evaluation scores the search. Colours come from the page, so it follows light and dark.
+const steps = [
+	{ x: 18, name: 'Question', detail: 'in plain words' },
+	{ x: 161, name: 'Search', detail: 'by meaning' },
+	{ x: 304, name: 'Notes', detail: 'best match first' },
+];
+---
+
+<svg
+	viewBox="0 0 440 262"
+	role="img"
+	aria-label="Diagram of vault-rag, which runs offline on my laptop: a question goes to a search by meaning, which returns my notes with the best match first. An evaluation scores the search with recall@1, recall@5 and mean reciprocal rank."
+>
+	<rect class="edge" x="2" y="2" width="436" height="258" rx="10"></rect>
+	<text class="label" x="18" y="29">offline, on my laptop</text>
+
+	{
+		steps.map(({ x, name, detail }) => (
+			<g>
+				<rect class="box" x={x} y="48" width="118" height="68" rx="6" />
+				<text class="name" x={x + 59} y="78">{name}</text>
+				<text class="detail" x={x + 59} y="100">{detail}</text>
+			</g>
+		))
+	}
+	<path class="arrow" d="M138 82H157M151 76L157 82L151 88"></path>
+	<path class="arrow" d="M281 82H300M294 76L300 82L294 88"></path>
+	<path class="arrow" d="M220 118V160M214 154L220 160L226 154"></path>
+
+	<rect class="score" x="75" y="164" width="290" height="76" rx="6"></rect>
+	<text class="name on-score" x="220" y="196">Evaluation</text>
+	<text class="measures on-score" x="220" y="222">recall@1 · recall@5 · MRR</text>
+</svg>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	text {
+		fill: var(--fg);
+		font-size: 15px;
+		text-anchor: middle;
+	}
+	.edge {
+		fill: none;
+		stroke: var(--muted);
+		stroke-dasharray: 5 5;
+	}
+	.box {
+		fill: var(--bg);
+		stroke: var(--fg);
+		stroke-width: 2;
+	}
+	.score {
+		fill: var(--accent);
+	}
+	.arrow {
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: 2.5;
+	}
+	.name {
+		font-size: 18px;
+		font-weight: 700;
+	}
+	.detail,
+	.label {
+		fill: var(--muted);
+	}
+	.label {
+		font-family: var(--mono);
+		font-size: 14px;
+		text-anchor: start;
+	}
+	.measures {
+		font-family: var(--mono);
+	}
+	.on-score {
+		fill: var(--bg);
+	}
+</style>

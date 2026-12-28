@@ -1,0 +1,21 @@
+---
+// Picks the drawing for a project from its `visual` in src/lib/projects.ts.
+// A new visual is a component in ./visuals/ and a line here.
+import type { Visual } from '../lib/projects';
+import VaultRag from './visuals/VaultRag.astro';
+
+interface Props {
+	name: Visual;
+}
+
+const visuals = { 'vault-rag': VaultRag };
+const Drawing = visuals[Astro.props.name];
+---
+
+<div class="visual"><Drawing /></div>
+
+<style>
+	.visual {
+		margin-bottom: 1.25rem;
+	}
+</style>

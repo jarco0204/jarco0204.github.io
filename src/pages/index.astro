@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import ProjectVisual from '../components/ProjectVisual.astro';
 import { getPosts, formatDate } from '../lib/posts';
 import { projects } from '../lib/projects';
 
@@ -26,6 +27,7 @@ const featured = projects.filter((p) => p.short);
 	<ul class="featured cards">
 		{featured.map((p) => (
 			<li>
+				{p.visual && <ProjectVisual name={p.visual} />}
 				<strong>{p.name}</strong>
 				<p>{p.short}</p>
 			</li>
@@ -91,6 +93,9 @@ const featured = projects.filter((p) => p.short);
 		margin-left: 0.5rem;
 		color: var(--muted);
 		font-size: 0.9rem;
+	}
+	.featured {
+		--card-min: 24rem;
 	}
 	.featured strong {
 		font-size: 1.25rem;
