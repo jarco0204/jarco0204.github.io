@@ -1,0 +1,92 @@
+---
+// ubermensch: the journal is in use (solid), the council of AI viewpoints is planned
+// (dashed). Colours come from the page, so it follows light and dark.
+const viewpoints = [106, 142, 178];
+---
+
+<svg
+	viewBox="0 0 440 262"
+	role="img"
+	aria-label="Diagram of ubermensch: a private journal, in use today, will feed a planned council of AI viewpoints that challenges my decisions."
+>
+	<rect class="edge" x="2" y="2" width="436" height="258" rx="10"></rect>
+	<text class="label" x="18" y="29">solid is built, dashed is planned</text>
+
+	<rect class="journal" x="18" y="111" width="124" height="68" rx="6"></rect>
+	<text class="name on-journal" x="80" y="141">Journal</text>
+	<text class="on-journal" x="80" y="163">in use today</text>
+
+	<path class="arrow dashed" d="M144 145H180"></path>
+	<path class="arrow" d="M174 139L180 145L174 151"></path>
+
+	<rect class="council dashed" x="186" y="44" width="236" height="202" rx="6"></rect>
+	<text class="name" x="304" y="71">Council</text>
+	<text class="muted" x="304" y="92">planned</text>
+	{
+		viewpoints.map((y) => (
+			<g>
+				<rect class="viewpoint dashed" x="220" y={y} width="168" height="28" rx="14" />
+				<text x="304" y={y + 19}>AI viewpoint</text>
+			</g>
+		))
+	}
+	<text class="purpose" x="304" y="231">to challenge my decisions</text>
+</svg>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	text {
+		fill: var(--fg);
+		font-size: 15px;
+		text-anchor: middle;
+	}
+	.edge {
+		fill: none;
+		stroke: var(--muted);
+		stroke-dasharray: 5 5;
+	}
+	.journal {
+		fill: var(--accent);
+	}
+	.council {
+		fill: var(--bg);
+		stroke: var(--fg);
+		stroke-width: 2;
+	}
+	.viewpoint {
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: 2;
+	}
+	.arrow {
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: 2.5;
+	}
+	.dashed {
+		stroke-dasharray: 7 5;
+	}
+	.name {
+		font-size: 18px;
+		font-weight: 700;
+	}
+	.muted,
+	.label {
+		fill: var(--muted);
+	}
+	.label,
+	.purpose {
+		font-family: var(--mono);
+		font-size: 14px;
+	}
+	.label {
+		text-anchor: start;
+	}
+	.on-journal {
+		fill: var(--bg);
+	}
+</style>
