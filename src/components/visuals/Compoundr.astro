@@ -1,0 +1,89 @@
+---
+// How compoundr tests a strategy: the same savings buy either the strategy's pick or the
+// index, on past prices, and the comparison ends in a pass or a fail. No amounts are shown.
+// Colours come from the page, so it follows light and dark.
+const boxes = [
+	{ x: 18, y: 77, w: 106, name: 'Savings', detail: 'fixed amount' },
+	{ x: 158, y: 42, w: 126, name: 'A strategy', detail: 'picks the funds' },
+	{ x: 158, y: 116, w: 126, name: 'The index', detail: 'every time' },
+	{ x: 318, y: 77, w: 104, name: 'Compare', detail: 'after costs' },
+];
+---
+
+<svg
+	viewBox="0 0 440 262"
+	role="img"
+	aria-label="Diagram of compoundr, a simulation on past prices: a fixed amount of savings buys either the funds a strategy picks or the index, every time. The two are compared after costs, and the strategy passes only if it beats the index by more than luck."
+>
+	<rect class="edge" x="2" y="2" width="436" height="258" rx="10"></rect>
+	<text class="label" x="18" y="27">simulation, past prices</text>
+
+	<path class="arrow" d="M124 107H140V72H154M148 66L154 72L148 78"></path>
+	<path class="arrow" d="M140 107V146H154M148 140L154 146L148 152"></path>
+	<path class="arrow" d="M284 72H300V146H284M300 107H314M308 101L314 107L308 113"></path>
+	<path class="arrow" d="M370 138V184M364 178L370 184L376 178"></path>
+
+	{
+		boxes.map(({ x, y, w, name, detail }) => (
+			<g>
+				<rect class="box" x={x} y={y} width={w} height="60" rx="6" />
+				<text class="name" x={x + w / 2} y={y + 26}>{name}</text>
+				<text class="detail" x={x + w / 2} y={y + 47}>{detail}</text>
+			</g>
+		))
+	}
+
+	<rect class="result" x="18" y="188" width="404" height="58" rx="6"></rect>
+	<text class="name on-result" x="220" y="213">Pass or fail</text>
+	<text class="question on-result" x="220" y="235">did it win by more than luck?</text>
+</svg>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	text {
+		fill: var(--fg);
+		font-size: 15px;
+		text-anchor: middle;
+	}
+	.edge {
+		fill: none;
+		stroke: var(--muted);
+		stroke-dasharray: 5 5;
+	}
+	.box {
+		fill: var(--bg);
+		stroke: var(--fg);
+		stroke-width: 2;
+	}
+	.result {
+		fill: var(--accent);
+	}
+	.arrow {
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: 2.5;
+	}
+	.name {
+		font-size: 18px;
+		font-weight: 700;
+	}
+	.detail,
+	.label {
+		fill: var(--muted);
+	}
+	.label {
+		font-family: var(--mono);
+		font-size: 14px;
+		text-anchor: start;
+	}
+	.question {
+		font-family: var(--mono);
+	}
+	.on-result {
+		fill: var(--bg);
+	}
+</style>

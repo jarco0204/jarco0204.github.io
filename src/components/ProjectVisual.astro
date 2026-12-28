@@ -2,6 +2,7 @@
 // Picks the drawing for a project from its `visual` in src/lib/projects.ts.
 // A new visual is a component in ./visuals/ and a line here.
 import type { Visual } from '../lib/projects';
+import Compoundr from './visuals/Compoundr.astro';
 import SecondBrain from './visuals/SecondBrain.astro';
 import VaultRag from './visuals/VaultRag.astro';
 
@@ -9,7 +10,7 @@ interface Props {
 	name: Visual;
 }
 
-const visuals = { 'vault-rag': VaultRag, 'second-brain': SecondBrain };
+const visuals = { 'vault-rag': VaultRag, 'second-brain': SecondBrain, compoundr: Compoundr };
 const Drawing = visuals[Astro.props.name];
 ---
 

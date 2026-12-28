@@ -2,7 +2,7 @@
 // `repo` is optional: leave it out while the code is private. `post` is optional too: the
 // slug of a post about the project. An entry with `short` also shows on the home page,
 // with that line as its text. `visual` names a drawing in src/components/ProjectVisual.astro.
-export type Visual = 'vault-rag' | 'second-brain';
+export type Visual = 'vault-rag' | 'second-brain' | 'compoundr';
 
 export const projects: {
 	name: string;
@@ -34,9 +34,10 @@ export const projects: {
 	},
 	{
 		name: 'compoundr',
-		short: 'Can a model\'s stock pick beat buying the index? A backtest to find out.',
+		visual: 'compoundr',
+		short: 'Can a strategy\'s pick beat simply buying the index? A backtest to find out.',
 		summary:
-			'A backtest of a simple savings rule: each time a fixed amount is saved, it buys one stock. Does a model\'s pick beat buying the index? Later I\'ll test pretrained time-series models such as Chronos and TimesFM against classic baselines. "The index wins" counts as a valid result. Built with Python, pandas and pytest.',
+			'A backtest of a simple savings rule: each time a fixed amount is saved, a strategy chooses which broad funds (ETFs) to buy. Does that beat buying the index? Later I\'ll test pretrained time-series models such as Chronos and TimesFM against classic baselines. "The index wins" counts as a valid result. Built with Python, pandas and pytest.',
 		status: 'In progress. The backtester and a strict pass/fail test are built; no forecasting model has been tested yet.',
 	},
 	{
