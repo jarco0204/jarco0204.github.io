@@ -42,7 +42,10 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 	</head>
 	<body>
 		<header>
-			<a class="site-name" href="/">{siteName}</a>
+			<a class="site-name" href="/">
+				<img src="/favicon.svg" alt="" width="32" height="32" />
+				{siteName}
+			</a>
 			<nav aria-label="Main">
 				{
 					nav.map(({ href, label }) => (
@@ -58,7 +61,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 		</main>
 		<footer>
 			<p>
-				© {year} {siteName} · No trackers, no cookies ·
+				© {year} {siteName} · No trackers, no cookies ·{' '}
 				<a href="https://github.com/jarco0204/jarco0204.github.io">Source on GitHub</a>
 			</p>
 		</footer>
@@ -69,12 +72,15 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 	/* Light and dark follow the system setting through light-dark(). */
 	:root {
 		color-scheme: light dark;
-		--bg: light-dark(#fdfdfc, #16171a);
-		--fg: light-dark(#1d1e21, #e6e6e3);
-		--muted: light-dark(#5d6068, #a3a6ad);
-		--accent: light-dark(#1f5fbf, #8db8ff);
-		--rule: light-dark(#e2e2de, #2c2e33);
-		--measure: 40rem;
+		--bg: light-dark(#fbfbf9, #101114);
+		--surface: light-dark(#ffffff, #181a1f);
+		--fg: light-dark(#14151a, #ededea);
+		--muted: light-dark(#575a63, #a3a6ad);
+		--accent: light-dark(#0b4fe0, #82aeff);
+		--rule: light-dark(#dcdcd6, #2f323a);
+		--page: 64rem; /* the whole page */
+		--measure: 40rem; /* running text, so lines stay easy to read */
+		--mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 	}
 
 	*,
@@ -85,7 +91,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 
 	body {
 		margin: 0 auto;
-		max-width: var(--measure);
+		max-width: var(--page);
 		padding: 1.5rem 1.25rem 3rem;
 		background: var(--bg);
 		color: var(--fg);
@@ -94,32 +100,58 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 		line-height: 1.65;
 	}
 
+	main :where(p, ul, ol, pre, blockquote) {
+		max-width: var(--measure);
+	}
+
+	main ul:not(.cards) > li + li {
+		margin-top: 0.5rem;
+	}
+
 	a {
 		color: var(--accent);
 		text-underline-offset: 0.15em;
 	}
 
+	:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 3px;
+	}
+
 	header {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: baseline;
+		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem 1.5rem;
+		gap: 0.75rem 1.5rem;
 		padding-bottom: 1rem;
-		margin-bottom: 2rem;
-		border-bottom: 1px solid var(--rule);
+		margin-bottom: 3.5rem;
+		border-bottom: 2px solid var(--fg);
 	}
 
 	.site-name {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
 		color: var(--fg);
-		font-weight: 650;
+		font-size: 1.25rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
 		text-decoration: none;
 	}
 
 	nav {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1rem;
+		gap: 0.5rem 1.25rem;
+	}
+
+	/* Small labels are monospace: navigation, dates, footer. */
+	nav,
+	time,
+	footer {
+		font-family: var(--mono);
+		font-size: 0.875rem;
 	}
 
 	nav a {
@@ -131,17 +163,37 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 	nav a[aria-current='page'] {
 		color: var(--fg);
 		text-decoration: underline;
+		text-decoration-color: var(--accent);
+		text-decoration-thickness: 3px;
+		text-underline-offset: 0.4em;
 	}
 
 	h1,
 	h2,
 	h3 {
-		line-height: 1.25;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+
+	h1 {
+		max-width: 20ch;
+		margin: 0 0 1.5rem;
+		font-size: clamp(2.25rem, 7vw, 3.75rem);
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.035em;
+	}
+
+	h2 {
+		margin: 3.5rem 0 1rem;
+		font-size: 1.625rem;
+		font-weight: 750;
 	}
 
 	code,
 	pre {
-		font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+		font-family: var(--mono);
 		font-size: 0.9em;
 	}
 
@@ -152,17 +204,23 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 		border-radius: 6px;
 	}
 
-	/* Project lists on the home and Projects pages. */
+	/* Project lists on the home and Projects pages: as many columns as fit, one on a phone.
+	   A page can set --card-min to change how wide a card has to be. */
 	.cards {
-		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min, 17rem)), 1fr));
+		gap: 1.25rem;
+		max-width: none;
 		padding: 0;
+		list-style: none;
 	}
 
 	.cards li {
-		margin-bottom: 1rem;
-		padding: 1rem 1.25rem;
+		padding: 1.5rem;
+		background: var(--surface);
 		border: 1px solid var(--rule);
-		border-radius: 8px;
+		border-top: 4px solid var(--accent);
+		border-radius: 6px;
 	}
 
 	img {
@@ -171,10 +229,9 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 	}
 
 	footer {
-		margin-top: 4rem;
+		margin-top: 5rem;
 		padding-top: 1rem;
 		border-top: 1px solid var(--rule);
 		color: var(--muted);
-		font-size: 0.9rem;
 	}
 </style>

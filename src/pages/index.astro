@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import ProjectVisual from '../components/ProjectVisual.astro';
 import { getPosts, formatDate } from '../lib/posts';
 import { projects } from '../lib/projects';
 
@@ -8,13 +9,31 @@ const featured = projects.filter((p) => p.short);
 ---
 
 <Layout title="Jaam">
-	<h1>Hi, I'm Jaam.</h1>
-	<p>
-		I build software from firmware to the cloud. I spent five years taking a foodtech startup
-		from an idea to paying customers, designing its AWS backend and working on its machine
-		learning. Today I build cloud systems at work and AI tools of my own.
-	</p>
-	<p><a href="/about/">About me</a> · <a href="/projects/">Projects</a> · <a href="/posts/">Posts</a></p>
+	<section class="hero">
+		<p class="hello">Hi, I'm Jaam.</p>
+		<h1>I build AI tools and cloud systems.</h1>
+		<p class="intro">
+			I spent five years taking a foodtech startup from an idea to paying customers, designing
+			its AWS backend and working on its machine learning. Today I build cloud systems at work
+			and AI tools of my own.
+		</p>
+		<p class="actions">
+			<a class="button primary" href="/projects/">See my projects</a>
+			<a class="button" href="https://www.linkedin.com/in/johanhq">Find me on LinkedIn</a>
+		</p>
+	</section>
+
+	<h2>Projects</h2>
+	<ul class="featured cards">
+		{featured.map((p) => (
+			<li>
+				{p.visual && <ProjectVisual name={p.visual} />}
+				<strong>{p.name}</strong>
+				<p>{p.short}</p>
+			</li>
+		))}
+	</ul>
+	<p><a href="/projects/">All projects</a></p>
 
 	{
 		latest && (
@@ -28,26 +47,60 @@ const featured = projects.filter((p) => p.short);
 			</section>
 		)
 	}
-
-	<h2>Projects</h2>
-	<ul class="featured cards">
-		{featured.map((p) => (
-			<li>
-				<strong>{p.name}</strong>
-				<p>{p.short}</p>
-			</li>
-		))}
-	</ul>
-	<p><a href="/projects/">All projects</a></p>
 </Layout>
 
 <style>
+	.hero {
+		margin-bottom: 5rem;
+	}
+	.hello {
+		margin: 0 0 1rem;
+		color: var(--accent);
+		font-family: var(--mono);
+	}
+	/* Wider and larger than the other pages' headings. */
+	.hero h1 {
+		max-width: 18ch;
+		font-size: clamp(2.5rem, 8.5vw, 5rem);
+		line-height: 1;
+	}
+	.intro {
+		font-size: 1.2rem;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 2rem;
+	}
+	.button {
+		padding: 0.7rem 1.25rem;
+		border: 2px solid var(--fg);
+		border-radius: 6px;
+		color: var(--fg);
+		font-weight: 650;
+		text-decoration: none;
+	}
+	.primary {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--bg);
+	}
+	.button:hover {
+		text-decoration: underline;
+	}
 	time {
 		margin-left: 0.5rem;
 		color: var(--muted);
 		font-size: 0.9rem;
 	}
+	.featured {
+		--card-min: 24rem;
+	}
+	.featured strong {
+		font-size: 1.25rem;
+	}
 	.featured p {
-		margin: 0.25rem 0 0;
+		margin: 0.5rem 0 0;
 	}
 </style>

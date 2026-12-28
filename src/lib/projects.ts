@@ -1,7 +1,9 @@
 // One entry per project. Adding a project is adding an entry here.
 // `repo` is optional: leave it out while the code is private. `post` is optional too: the
 // slug of a post about the project. An entry with `short` also shows on the home page,
-// with that line as its text.
+// with that line as its text. `visual` names a drawing in src/components/ProjectVisual.astro.
+export type Visual = 'vault-rag';
+
 export const projects: {
 	name: string;
 	summary: string;
@@ -9,21 +11,24 @@ export const projects: {
 	repo?: string;
 	post?: string;
 	short?: string;
+	visual?: Visual;
 }[] = [
+	{
+		name: 'vault-rag',
+		visual: 'vault-rag',
+		short: 'Offline search that finds the right note by meaning, with an evaluation that scores the search.',
+		summary:
+			'Search over my own notes that runs entirely offline on my laptop. It finds notes by meaning and lists the best matches first. An evaluation with questions I wrote by hand (recall@1, recall@5 and mean reciprocal rank) scores the search. Built with Python, a hand-built index and local models through Ollama.',
+		status:
+			'Working from the command line. I\'m now testing whether adding keyword search improves the results.',
+		post: 'cli-tools-second-brain',
+	},
 	{
 		name: 'Second brain',
 		short: 'Over 700 linked notes that started at university, with my own tools to check and quiz them.',
 		summary:
 			'Over 700 linked notes, from computer science and maths to philosophy, started from my university notes, with my own tools to check its links and quiz me on it. An AI agent helps as librarian.',
 		status: 'In use, with practice rounds and a study dashboard just added.',
-		post: 'cli-tools-second-brain',
-	},
-	{
-		name: 'vault-rag',
-		summary:
-			'Search over my own notes that runs entirely offline on my laptop. It finds notes by meaning and can write an answer from what it finds. An evaluation (recall@1, recall@5 and mean reciprocal rank) turns every change into a number. Built with Python, a hand-built index and local models through Ollama.',
-		status:
-			'Working from the command line. Hybrid keyword and semantic search is built; measuring it is next.',
 		post: 'cli-tools-second-brain',
 	},
 	{
