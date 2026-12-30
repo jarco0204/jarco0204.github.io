@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- Source of public/link-preview.png, the picture shown when a page is shared (LinkedIn, chats).
+     Not part of the site. To change it, edit this and take a 1200x630 screenshot. -->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Link preview</title>
+		<style>
+			* {
+				box-sizing: border-box;
+				margin: 0;
+			}
+			html {
+				overflow: hidden;
+			}
+			body {
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+				width: 1200px;
+				height: 630px;
+				padding: 72px 80px 64px;
+				background: #101114;
+				border-top: 14px solid #82aeff;
+				color: #ededea;
+				font-family: system-ui, sans-serif;
+			}
+			.name {
+				display: flex;
+				align-items: center;
+				gap: 24px;
+				font-size: 52px;
+				font-weight: 800;
+				letter-spacing: -0.02em;
+			}
+			.name img {
+				width: 96px;
+				height: 96px;
+			}
+			h1 {
+				max-width: 1000px;
+				font-size: 100px;
+				font-weight: 800;
+				line-height: 1.05;
+				letter-spacing: -0.035em;
+			}
+			.address {
+				color: #a3a6ad;
+				font-family: ui-monospace, monospace;
+				font-size: 30px;
+			}
+		</style>
+	</head>
+	<body>
+		<p class="name"><img src="../public/favicon.svg" alt="" />Jaam</p>
+		<h1>I build AI tools and cloud systems.</h1>
+		<p class="address">jarco0204.github.io</p>
+	</body>
+</html>
