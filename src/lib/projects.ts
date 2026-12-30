@@ -45,7 +45,7 @@ export const projects: {
 		visual: 'karp010101',
 		summary:
 			'NP-completeness in Go. I\'m building a command-line tool, tests first, to check, solve and reduce between Karp\'s 21 NP-complete problems. An experiment on where random 3-SAT gets hardest will follow.',
-		status: 'In progress. The command-line tool verifies SAT solutions; the SAT to 3-SAT reduction is next.',
+		status: 'In progress. The command-line tool verifies SAT solutions. I\'m writing a brute-force solver now; the SAT to 3-SAT reduction comes after.',
 	},
 	{
 		name: 'quipu',
@@ -53,7 +53,7 @@ export const projects: {
 		short: 'A budget app that gives me a daily allowance for each pay period.',
 		summary:
 			'A budget app for one person: a daily allowance for each pay period and the account balances I enter, built to log spending the moment I tap to pay. Private by design: not exposed to the public internet, encrypted connections and nightly backups. Built with Python and SQLite, self-hosted.',
-		status: 'Working, in daily use. Confirming tap-to-pay on a real purchase is next.',
+		status: 'Working, in daily use. Purchases I make with Apple Pay on my phone now log themselves.',
 	},
 	{
 		name: 'ubermensch',
